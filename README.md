@@ -136,8 +136,7 @@ smit-blockchain-bootcamp/
 ├── 07-call/                           ← callDemo.js
 ├── 08-delegatecall/                   ← Foundry project + delegateCallDemo.js
 ├── 09-uups/                           ← Foundry project + uupsDemo.js
-├── 10-nft-marketplace/                ← website (Next.js 14 + Express + MongoDB)
-└── 11-metamask-usdc/                  ← MetaMask USDC website
+└── 11-metamask-usdc/                  ← MetaMask USDC website (if included)
 ```
 
 ---
@@ -157,13 +156,6 @@ forge test      # all tests
 npm install
 # put SIGNER_PRIVATE_KEY in .env (never commit it)
 node script/<demo>.js
-```
-
-**NFT Marketplace website** (`10-nft-marketplace/`):
-
-```bash
-# backend/  -> npm install && node index.js   (port 5000, MongoDB nft_marketplace)
-# frontend/ -> npm install && npm run dev     (Node 20 LTS required)
 ```
 
 ---
