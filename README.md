@@ -135,8 +135,7 @@ smit-blockchain-bootcamp/
 ├── 06-eip3009/                        ← transferWithAuthorization.js
 ├── 07-call/                           ← callDemo.js
 ├── 08-delegatecall/                   ← Foundry project + delegateCallDemo.js
-├── 09-uups/                           ← Foundry project + uupsDemo.js
-└── 11-metamask-usdc/                  ← MetaMask USDC website (if included)
+└── 09-uups/                           ← Foundry project + uupsDemo.js
 ```
 
 ---
