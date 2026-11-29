@@ -1,0 +1,25 @@
+# Secrets — KABHI PUSH NAHI KARNA (private keys in mein hoti hain)
+.env
+.env.*
+!.env.example
+
+# Node.js
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Foundry (dobara install ho jati hain: forge install)
+lib/
+out/
+cache/
+broadcast/
+
+# Build outputs
+dist/
+build/
+
+# Logs aur OS files
+*.log
+.DS_Store
+Thumbs.db
