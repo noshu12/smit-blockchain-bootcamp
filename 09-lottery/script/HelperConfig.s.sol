@@ -43,9 +43,11 @@ contract HelperConfig is Script {
             vrfCoordinator: 0x9DdfaCa8183c41ad55329BdeeD9F6A8d53168B1B,
             gasLane: 0x787d74caea10b2b357790d5b5247c2f63d1d91572a9846f780606e4d953677ae,
             // NOTE: ye ek NAYI VRF v2.5 subscription hai — purani v2 wali (12606) v2.5 par nahi chalegi.
-            // Pehle vrf.chain.link par nayi subscription banao, LINK fund karo,
-            // phir us ka ID yahan daalo aur redeploy karo.
-            subscriptionId: 0,
+            // Nayi subscription 2026-12-12 ko banayi gayi (tx 0x7d2ca8bc1546f18a17c1511d7ced4bd41678e0564a6372a2c75ca47991d1fb07).
+            // Script ne galat ID print ki thi (80376358...); asal ID website se li gayi hai.
+            // Purani v2 subscription 12606 cancel kar ke us ka LINK (~47.25) reclaim karo,
+            // phir is nayi subscription ko LINK se fund karo.
+            subscriptionId: 69302885100753804966886006595739262673777226965305508980688619780963339770438,
             callbackGasLimit: 300000,
             link: 0x779877A7B0D9E8603169DdbD7836e478b4624789,
             deployerKey: vm.envUint("PRIVATE_KEY"),

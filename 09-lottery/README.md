@@ -49,16 +49,20 @@ Unit tests (`test/unit/`) and integration tests (`test/integration/`) cover the 
 - `fulfillRandomWords` can only be called after `performUpkeep`. It picks a winner, resets the raffle, and sends the whole balance to the winner.
 - The integration tests run a full draw end to end: a user enters and a winner is picked.
 
-## Sepolia deployments
+## Sepolia deployments (VRF v2.5)
 
-- ETH raffle (live draw completed 2026-11-20): `0x4E7c6135225061E0B2199D374c9476Af77826976`
-- RaffleUSDC (current, OPEN, 0 players, 10 USDC entrance): `0xa84A419C113dA396A4aDf0dB3d030e0960aC4F07`
+The lottery was migrated to VRF v2.5 and redeployed on Sepolia on 2026-12-12:
+
+- ETH raffle (v2.5): `0x51835c85236de93d389574E495B7bf1443b51Ba2` (deploy tx `0xa50fd67ba0cc2900c293d4e6f7f7cac5b008942e5070dba538c4c658802e6698`, block 12317591)
+- RaffleUSDC (v2.5, 10 USDC entrance): `0xd6436B18f74A506d11F31139C511A38e48067328` (deploy tx `0x44334950592f69268d21f1e3c6d802fc7cdfdf720648f886d525ca138877ebea`, block 12317592)
+- VRF v2.5 subscription: `69302885100753804966886006595739262673777226965305508980688619780963339770438` (created 2026-12-12, tx `0x7d2ca8bc1546f18a17c1511d7ced4bd41678e0564a6372a2c75ca47991d1fb07`). Both raffles must be added as consumers on this subscription before a draw can run.
+- Old v2 contracts (superseded, do not use): ETH raffle `0x4E7c6135225061E0B2199D374c9476Af77826976` (live draw completed 2026-11-20), RaffleUSDC `0xa84A419C113dA396A4aDf0dB3d030e0960aC4F07`.
 - Older ETH raffle stuck in CALCULATING: `0x3D17Cf3F0bC67C39A975F21EA955e47821dA6B38` — leave it as it is.
 - An older USDC raffle is also stuck in CALCULATING with 40 USDC locked inside. It cannot be recovered.
 
 ## Known issues
 
-- **VRF v2.5 subscription needed.** The code is migrated to v2.5, but a **new v2.5 subscription** must be created on Sepolia (the old v2 subscription 12606 does not work with v2.5). Create it at [vrf.chain.link](https://vrf.chain.link), fund it with LINK, put its ID in `HelperConfig.s.sol` (`subscriptionId`), then redeploy both raffles and add them as consumers. Until then, the Sepolia addresses below are the old v2 contracts.
+- **Both new v2.5 raffles must be added as consumers** on the v2.5 subscription (`69302885...70438`) at [vrf.chain.link](https://vrf.chain.link) before a draw can run. The subscription must also hold LINK to pay for fulfillments.
 - **The 4-player USDC draw failed** because `callbackGasLimit` 100,000 was too low (the draw needs about 153,906). That contract is stuck in CALCULATING with 40 USDC locked. The v2.5 config now uses `callbackGasLimit` 300,000 so this does not happen again.
 - **Automation is deprecated.** The assignment text asks for Chainlink Automation, but registration is deprecated, so the draw is started with manual `performUpkeep`.
 - The old VRF v2 subscription (12606) held about 47.25 LINK. It can be reclaimed by the owner cancelling it.
