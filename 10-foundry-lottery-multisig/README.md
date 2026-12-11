@@ -51,9 +51,15 @@ forge test -vv
 
 **script/DeployMultiSigWalletEIP712Anvil.s.sol** — deploys the multisig on Anvil for local testing.
 
+**script/DeployMultiSigWalletEIP712Sepolia.s.sol** — deploys the multisig on Sepolia with the 3 Sepolia owners (A1, A2, A3) and threshold 2.
+
 ## Sepolia
 
-The Foundry multisig is tested locally (6/6). A Sepolia deployment is **pending** — it has not been deployed yet.
+Deployed on Sepolia on 2026-12-12:
+
+- **MultiSigWalletEIP712:** `0xB30C6B50dC3DBBFe622cCe027cCF8294681222a9` (deploy tx `0xda4948892144d050399cc40c98fd0106b7652d6ebce8ec42b600c783031fa6c3`, block 12317731)
+- **Owners (3):** A1 `0x702df27cC93579f6d57c8a4dF6a6C1e872e1F978`, A2 `0x0C3c0841AecE5F151b425a77cCF2E1D69d7012C1`, A3 `0xDeE6B6a0817C9f9014E673fd482587665A252DA1`
+- **Threshold:** 2 of 3
 
 ## Note
 
