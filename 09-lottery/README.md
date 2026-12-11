@@ -2,7 +2,7 @@
 
 Assignment 9: build a lottery that accepts entry fees in test USDC. Use Chainlink Automation to start the draw when the entry period ends and Chainlink VRF to select a winner. Check the payout and open the next round.
 
-> Note: this code uses Chainlink VRF v2 and manual `performUpkeep`. Chainlink Automation registration is deprecated, so the draw is started by calling `performUpkeep` by hand instead of by Automation. VRF v2 is also deprecated — new draws should migrate to VRF v2.5 (new coordinator, new subscription, `VRFConsumerBaseV2Plus`).
+> Note: this code now uses Chainlink VRF v2.5 (`VRFConsumerBaseV2Plus`) and manual `performUpkeep`. Chainlink Automation registration is deprecated, so the draw is started by calling `performUpkeep` by hand instead of by Automation. The old VRF v2 code was migrated to v2.5 on 2026-12-11 because VRF v2 is dead.
 
 ## How the lottery works
 
@@ -21,7 +21,7 @@ The lottery runs in a loop with two states: **OPEN** and **CALCULATING**.
 | **src/RaffleUSDC.sol** | The USDC lottery. Entrance fee is 10 USDC (`10000000` base units, 6 decimals). It is **not** payable — the player must `approve` the raffle first, then `enterRaffle` pulls the USDC with `transferFrom`. |
 | **src/MockUSDC.sol** | A mock USDC token for tests, so the USDC lottery can be tested without real USDC. |
 
-Both lotteries use Chainlink **VRF v2** (`VRFConsumerBaseV2`) for the random winner. The key VRF settings are the coordinator address, the gas lane (key hash), the subscription ID and the `callbackGasLimit`.
+Both lotteries use Chainlink **VRF v2.5** (`VRFConsumerBaseV2Plus`) for the random winner. The key VRF settings are the coordinator address, the gas lane (key hash), the subscription ID (`uint256`) and the `callbackGasLimit`. The request uses the v2.5 struct format (`VRFV2PlusClient.RandomWordsRequest`) with `extraArgs` set to LINK payment (`nativePayment: false`).
 
 ## Scripts
 
@@ -58,7 +58,7 @@ Unit tests (`test/unit/`) and integration tests (`test/integration/`) cover the 
 
 ## Known issues
 
-- **VRF v2 is dead.** New draws must migrate to VRF v2.5: coordinator `0x9DdfaCa8183c41ad55329BdeeD9F6A8d53168B1B`, key hash `0x787d74caea10b2b357790d5b5247c2f63d1d91572a9846f780606e4d953677ae`, `VRFConsumerBaseV2Plus`, and a new `uint256` subscription ID.
-- **The 4-player USDC draw failed** because `callbackGasLimit` 100,000 was too low (the draw needs about 153,906). That contract is stuck in CALCULATING with 40 USDC locked.
+- **VRF v2.5 subscription needed.** The code is migrated to v2.5, but a **new v2.5 subscription** must be created on Sepolia (the old v2 subscription 12606 does not work with v2.5). Create it at [vrf.chain.link](https://vrf.chain.link), fund it with LINK, put its ID in `HelperConfig.s.sol` (`subscriptionId`), then redeploy both raffles and add them as consumers. Until then, the Sepolia addresses below are the old v2 contracts.
+- **The 4-player USDC draw failed** because `callbackGasLimit` 100,000 was too low (the draw needs about 153,906). That contract is stuck in CALCULATING with 40 USDC locked. The v2.5 config now uses `callbackGasLimit` 300,000 so this does not happen again.
 - **Automation is deprecated.** The assignment text asks for Chainlink Automation, but registration is deprecated, so the draw is started with manual `performUpkeep`.
 - The old VRF v2 subscription (12606) held about 47.25 LINK. It can be reclaimed by the owner cancelling it.

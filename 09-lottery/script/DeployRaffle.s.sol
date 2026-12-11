@@ -4,7 +4,7 @@ pragma solidity ^0.8.19;
 import {Script} from "forge-std/Script.sol";
 import {Raffle} from "../src/Raffle.sol";
 import {HelperConfig} from "./HelperConfig.s.sol";
-import {VRFCoordinatorV2Mock} from "@chainlink/contracts/src/v0.8/mocks/VRFCoordinatorV2Mock.sol";
+import {VRFCoordinatorV2_5Mock} from "@chainlink/contracts/src/v0.8/vrf/mocks/VRFCoordinatorV2_5Mock.sol";
 
 contract DeployRaffle is Script {
     function run() external returns (Raffle, HelperConfig) {
@@ -21,7 +21,7 @@ contract DeployRaffle is Script {
             config.callbackGasLimit
         );
         if (block.chainid == 31337) {
-            VRFCoordinatorV2Mock(config.vrfCoordinator).addConsumer(
+            VRFCoordinatorV2_5Mock(config.vrfCoordinator).addConsumer(
                 config.subscriptionId,
                 address(raffle)
             );

@@ -6,7 +6,7 @@ import {DeployRaffleUSDC} from "../../script/DeployRaffleUSDC.s.sol";
 import {HelperConfig} from "../../script/HelperConfig.s.sol";
 import {RaffleUSDC} from "../../src/RaffleUSDC.sol";
 import {MockUSDC} from "../../src/MockUSDC.sol";
-import {VRFCoordinatorV2Mock} from "@chainlink/contracts/src/v0.8/mocks/VRFCoordinatorV2Mock.sol";
+import {VRFCoordinatorV2_5Mock} from "@chainlink/contracts/src/v0.8/vrf/mocks/VRFCoordinatorV2_5Mock.sol";
 
 contract RaffleUSDCTest is Test {
     RaffleUSDC raffleUsdc;
@@ -17,13 +17,15 @@ contract RaffleUSDCTest is Test {
     uint256 interval;
     address vrfCoordinator;
     bytes32 gasLane;
-    uint64 subscriptionId;
+    uint256 subscriptionId;
     uint32 callbackGasLimit;
     address link;
     address usdc;
 
     address public PLAYER = makeAddr("player");
     uint256 public constant STARTING_USDC_BALANCE = 1000_000_000; // 1000 USDC (6 decimals)
+
+    event EnteredRaffle(address indexed player);
 
     function setUp() external {
         DeployRaffleUSDC deployer = new DeployRaffleUSDC();
@@ -83,7 +85,7 @@ contract RaffleUSDCTest is Test {
         vm.startPrank(PLAYER);
         mockUsdc.approve(address(raffleUsdc), usdcEntranceFee);
         vm.expectEmit(true, false, false, false, address(raffleUsdc));
-        emit RaffleUSDC.EnteredRaffle(PLAYER);
+        emit EnteredRaffle(PLAYER);
         raffleUsdc.enterRaffle();
         vm.stopPrank();
     }
@@ -156,8 +158,8 @@ contract RaffleUSDCTest is Test {
     }
 
     function testFulfillRandomWordsCanOnlyBeCalledAfterPerformUpkeep() public {
-        vm.expectRevert("nonexistent request");
-        VRFCoordinatorV2Mock(vrfCoordinator).fulfillRandomWords(0, address(raffleUsdc));
+        vm.expectRevert(VRFCoordinatorV2_5Mock.InvalidRequest.selector);
+        VRFCoordinatorV2_5Mock(vrfCoordinator).fulfillRandomWords(0, address(raffleUsdc));
     }
 
     function testFulfillRandomWordsPicksAWinnerResetsAndSendsMoney() public {
@@ -174,7 +176,7 @@ contract RaffleUSDCTest is Test {
         vm.roll(block.number + 1);
         raffleUsdc.performUpkeep("");
         uint256 requestId = raffleUsdc.getLastRequestId();
-        VRFCoordinatorV2Mock(vrfCoordinator).fulfillRandomWords(requestId, address(raffleUsdc));
+        VRFCoordinatorV2_5Mock(vrfCoordinator).fulfillRandomWords(requestId, address(raffleUsdc));
         address winner = raffleUsdc.getRecentWinner();
         assert(raffleUsdc.getRaffleState() == RaffleUSDC.RaffleState.OPEN);
         assert(winner != address(0));

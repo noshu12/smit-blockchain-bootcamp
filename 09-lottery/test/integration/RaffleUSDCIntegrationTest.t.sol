@@ -6,7 +6,7 @@ import {DeployRaffleUSDC} from "../../script/DeployRaffleUSDC.s.sol";
 import {RaffleUSDC} from "../../src/RaffleUSDC.sol";
 import {MockUSDC} from "../../src/MockUSDC.sol";
 import {HelperConfig} from "../../script/HelperConfig.s.sol";
-import {VRFCoordinatorV2Mock} from "@chainlink/contracts/src/v0.8/mocks/VRFCoordinatorV2Mock.sol";
+import {VRFCoordinatorV2_5Mock} from "@chainlink/contracts/src/v0.8/vrf/mocks/VRFCoordinatorV2_5Mock.sol";
 
 contract RaffleUSDCIntegrationTest is Test {
     RaffleUSDC raffleUsdc;
@@ -17,7 +17,7 @@ contract RaffleUSDCIntegrationTest is Test {
     uint256 interval;
     address vrfCoordinator;
     bytes32 gasLane;
-    uint64 subscriptionId;
+    uint256 subscriptionId;
     uint32 callbackGasLimit;
     address link;
     address usdc;
@@ -69,7 +69,7 @@ contract RaffleUSDCIntegrationTest is Test {
         assert(requestId != 0);
 
         // 4. Mock VRF - random number de kar winner nikalo
-        VRFCoordinatorV2Mock(vrfCoordinator).fulfillRandomWords(requestId, address(raffleUsdc));
+        VRFCoordinatorV2_5Mock(vrfCoordinator).fulfillRandomWords(requestId, address(raffleUsdc));
 
         // 5. Checks
         address recentWinner = raffleUsdc.getRecentWinner();
