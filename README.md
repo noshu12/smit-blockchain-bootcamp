@@ -4,9 +4,9 @@
 ![Foundry](https://img.shields.io/badge/Foundry-1.10.1-DC382D?logo=foundry)
 ![Network](https://img.shields.io/badge/Network-Sepolia-627EEA?logo=ethereum)
 ![Tests](https://img.shields.io/badge/Foundry_Tests-32%2F32-brightgreen)
-![Status](https://img.shields.io/badge/Assignments-13%2F13_Done-brightgreen)
+![Status](https://img.shields.io/badge/Assignments-14%2F17_Done-brightgreen)
 
-> **13 assignments. 4 phases. 1 journey — from writing my first contract to upgradeable proxies and gasless payments.**
+> **17 assignments. 5 phases. 1 journey — from writing my first contract to upgradeable proxies, gasless payments, and my own stablecoin.**
 > Everything here is **deployed and verified live on Sepolia testnet** — not just code on a laptop.
 
 - 👤 **Author:** Noushad Alam ([@noshu12](https://github.com/noshu12))
@@ -16,7 +16,7 @@
 
 ---
 
-## 🗺️ The journey — how the 13 topics connect
+## 🗺️ The journey — how the 17 topics connect
 
 ```mermaid
 flowchart TB
@@ -37,12 +37,17 @@ flowchart TB
         K["11. call()"] --> L["12. delegatecall()"]
         L --> M["13. UUPS Proxy"]
     end
+    subgraph P5["Phase 5 — Real Money"]
+        N["14. Wrapped<br/>Ethereum"] --> O["15. Stablecoin<br/>(DSC)"]
+        O -.-> P["16-17. Custom<br/>Stable Coin + CCIP<br/>(pending)"]
+    end
     C --> D
     F --> G
     J --> K
+    M --> N
 ```
 
-> **The story in one line:** first I learned to *write* a contract → then to *move money and tokens* with it → then to *trust* it without trusting people (signatures) → then to *upgrade* it without breaking it.
+> **The story in one line:** first I learned to *write* a contract → then to *move money and tokens* with it → then to *trust* it without trusting people (signatures) → then to *upgrade* it without breaking it → then to *build my own dollar* (stablecoin).
 
 ---
 
@@ -50,18 +55,20 @@ flowchart TB
 
 | Metric | Value |
 |---|---|
-| Assignments complete | **13 / 13** ✅ |
+| Assignments complete | **14 / 17** ✅ (3 pending: Custom Stable Coin, Chainlink CCIP, Custom CCIP) |
 | Contracts live on Sepolia | **8+** |
 | Foundry tests passing (`my-project` full suite) | **32 / 32** ✅ |
 | Multisig EIP-712 tests | **6 / 6** ✅ |
 | Delegatecall tests | **3 / 3** ✅ |
 | UUPS tests | **3 / 3** ✅ |
+| DSCEngine tests | **18 / 18** ✅ (+ fuzz / invariant) |
+| EIP-191 signature tests | **2 / 2** ✅ |
 | VRF subscription | **12606** (LINK 47.25, checked 2026-11-29) |
 | Live draws completed | ETH Raffle ✅ · USDC Raffle (single-player) ✅ |
 
 ---
 
-## 📚 All 13 topics — what I built + live proof
+## 📚 All 17 assignments — what I built + live proof
 
 | # | Topic | What I built | Live proof (Sepolia) |
 |---|---|---|---|
@@ -72,12 +79,16 @@ flowchart TB
 | 5 | **Foundry** | Full toolchain: `forge test`, scripts, Anvil, cast | `forge test` 32/32 ✅ |
 | 6 | **Lottery (VRF v2)** | ETH + USDC raffles, Chainlink VRF picks a verifiable random winner | ETH Raffle `0x4E7c…6976` (OPEN) · USDC Raffle `0xa84A…4F07` (OPEN) |
 | 7 | **Multisig Wallet** | 2-of-3 owners must approve — one person can't move funds alone | Remix token test ✅ · EIP-712 version 6/6 ✅ |
-| 8 | **EIP-191** | Signed messages with the `\x19Ethereum Signed Message` prefix | `SignatureTest.t.sol` |
+| 8 | **EIP-191** | Signed messages with the `\x19Ethereum Signed Message` prefix | `EIP191Signature.sol` · test 2/2 ✅ |
 | 9 | **EIP-712** | Typed structured-data signing (domain separator) | EIP-712 Multisig 6/6 ✅ |
 | 10 | **EIP-3009** | **Gasless payment:** signer signs off-chain, relayer submits + pays gas | Tx `0x50ab…1902` (block 12210820) |
 | 11 | **call()** | Low-level calls — `(success, data)`, manual `require(success)` | Receiver `0xD1af…60a0` · Demo `0xff25…600` — 4/4 ✅ |
 | 12 | **delegatecall()** | Logic's code, caller's storage — the heart of proxies | Logic `0x6Bbf…1Df9` · Proxy `0x3554…8D8D` — 3/3 ✅ |
 | 13 | **UUPS Proxy** | Upgradeable contract — same address + data, new logic (42 → 43) | Proxy `0x435B…4Fee` · upgrade block 12230469 · increment block 12230470 |
+| 14 | **Wrapped Ethereum** | Wrapped 0.1 Sepolia ETH into WETH to use as stablecoin collateral | Tx `0x7d26…037e` (block 12302352) |
+| 15 | **Stablecoins (DSC)** | My own DAI-style stablecoin: 200% overcollateralized, health factor, liquidation | DSC `0x3BBE…0B7F` · Engine `0x1BAf…725F` · verified ✅ · live demo: 0.1 WETH → 25 DSC |
+| 16 | **Custom Stable Coin (UUPS)** | ⏳ Pending — my own name + collateral, upgradeable via UUPS | — |
+| 17 | **Chainlink CCIP** | ⏳ Pending — cross-chain messaging (incl. Custom CCIP), not started | — |
 
 ---
 
@@ -131,18 +142,19 @@ smit-blockchain-bootcamp/
 ├── 03-fund-me/                        ← FundMe.sol + PriceConverter.sol
 ├── 04-erc20-erc721/                   ← NoushadAlam.sol (ERC20 v2)
 │   └── nft-marketplace/               ← Token, NFT, TokenToNFT, Factory
-├── 05-foundry-lottery-multisig/       ← my-project: Raffle, RaffleUSDC, Multisig, SignatureTest
+├── 05-foundry-lottery-multisig/       ← my-project: Raffle, RaffleUSDC, Multisig, EIP-191
 ├── 06-eip3009/                        ← transferWithAuthorization.js
-├── 07-call/                           ← callDemo.js
+├── 07-call/                           ← CallDemo.sol + callDemo.js
 ├── 08-delegatecall/                   ← Foundry project + delegateCallDemo.js
-└── 09-uups/                           ← Foundry project + uupsDemo.js
+├── 09-uups/                           ← Foundry project + uupsDemo.js
+└── 10-stablecoin/                      ← DSC stablecoin: DSCEngine, OracleLib, tests
 ```
 
 ---
 
 ## ▶️ How to run
 
-**Foundry projects** (`05-foundry-lottery-multisig`, `08-delegatecall`, `09-uups`):
+**Foundry projects** (`05-foundry-lottery-multisig`, `08-delegatecall`, `09-uups`, `10-stablecoin`):
 
 ```bash
 forge install   # Chainlink / OpenZeppelin deps (lib/ is not in the repo)
@@ -163,7 +175,8 @@ node script/<demo>.js
 
 These are **not hidden** — they are still open:
 
-- EIP-3009 relayer-fee (9 + 1) split — Tx hashes to confirm
+- Custom Stable Coin (UUPS) — own name + collateral, not started
+- Chainlink CCIP + Custom CCIP — cross-chain messaging, not started
 - NFT buy flow on Sepolia — needs a mint first (A2 balance was 0)
 - Multisig Sepolia deploy — Foundry version tested, deploy pending
 - USDC 4-player redraw — needs LINK top-up (47.25 LINK in sub 12606, target ~50+)
