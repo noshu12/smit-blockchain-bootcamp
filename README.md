@@ -3,8 +3,8 @@
 ![Solidity](https://img.shields.io/badge/Solidity-0.8.38-363636?logo=solidity)
 ![Foundry](https://img.shields.io/badge/Foundry-1.10.1-DC382D?logo=foundry)
 ![Network](https://img.shields.io/badge/Network-Sepolia-627EEA?logo=ethereum)
-![Tests](https://img.shields.io/badge/Foundry_Tests-123%2F123-brightgreen)
-![Status](https://img.shields.io/badge/Assignments-18%2F21_Done-brightgreen)
+![Tests](https://img.shields.io/badge/Foundry_Tests-132%2F132-brightgreen)
+![Status](https://img.shields.io/badge/Assignments-19%2F21_Done-brightgreen)
 
 > **21 assignments. 5 phases. 1 journey — from writing my first contract to upgradeable proxies, gasless payments, my own stablecoin, and cross-chain bridges.**
 > Everything here is **deployed and verified live on Sepolia testnet** — not just code on a laptop.
@@ -42,7 +42,8 @@ flowchart TB
     end
     subgraph P5["Phase 5 — Real Money"]
         Q["17. Wrapped<br/>Ethereum"] --> R["18. Stablecoin<br/>(DSC)"]
-        R -.-> S["19-21. Custom<br/>Stable Coin + CCIP<br/>+ Bridge (pending)"]
+        R --> S["19. Custom<br/>Stable Coin ✅"]
+        S -.-> T["20-21. CCIP<br/>+ Bridge (pending)"]
     end
     C --> D
     I --> J
@@ -58,13 +59,13 @@ flowchart TB
 
 | Metric | Value |
 |---|---|
-| Assignments complete | **18 / 21** ✅ (3 pending: Custom Stable Coin, Chainlink CCIP, Custom Bridge) |
-| Foundry tests passing (all folders) | **123 / 123** ✅, zero warnings |
-| Contracts live on Sepolia | **10+** |
+| Assignments complete | **19 / 21** ✅ (2 pending: Chainlink CCIP, Custom Bridge) |
+| Foundry tests passing (all folders) | **132 / 132** ✅, zero warnings |
+| Contracts live on Sepolia | **20+** |
 | VRF subscription (v2.5) | `69302885100753804966886006595739262673777226965305508980688619780963339770438`, funded 60 LINK |
 | Live draws completed | ETH Raffle ✅ · USDC Raffle (single-player) ✅ |
 
-**Tests per folder:** 02-solidity 5/5 · 03-fund-me 8/8 · 04-erc20-token 5/5 · 05-erc721-nft 4/4 · 06-nft-marketplace 4/4 · 07-factory 3/3 · 08-foundry 5/5 · 09-lottery 30/30 · 10-foundry-lottery-multisig 6/6 · 11-eip191 2/2 · 12-eip712 5/5 · 13-eip3009 6/6 · 14-call 4/4 · 15-delegatecall 4/4 · 16-uups 3/3 · 17-weth 9/9 · 18-stablecoin 20/20 (18 unit + 2 invariant, 128,000 fuzz calls).
+**Tests per folder:** 02-solidity 5/5 · 03-fund-me 8/8 · 04-erc20-token 5/5 · 05-erc721-nft 4/4 · 06-nft-marketplace 4/4 · 07-factory 3/3 · 08-foundry 5/5 · 09-lottery 30/30 · 10-foundry-lottery-multisig 6/6 · 11-eip191 2/2 · 12-eip712 5/5 · 13-eip3009 6/6 · 14-call 4/4 · 15-delegatecall 4/4 · 16-uups 3/3 · 17-weth 9/9 · 18-stablecoin 20/20 (18 unit + 2 invariant, 128,000 fuzz calls) · 19-custom-stablecoin 9/9.
 
 ---
 
@@ -90,7 +91,7 @@ flowchart TB
 | 16 | **UUPS Proxy** | Upgradeable contract — same address + data, new logic (42 → 43) | Proxy `0x435B…4Fee` · 3/3 ✅ |
 | 17 | **Wrapped Ethereum** | My own WETH9-style wrapper: 1 ETH → 1 WETH, burn WETH → same ETH back, partial unwrap | WETH `0xB62a…12c1` · tx `0xd1b7…e8e2` (block 12323197) · 9/9 ✅ |
 | 18 | **Stablecoins (DSC)** | My own DAI-style stablecoin: 200% overcollateralized, health factor, liquidation | DSC `0x3BBE…0B7F` · Engine `0x1BAf…725F` · verified ✅ · live demo: 0.1 WETH → 25 DSC, health factor 2.957 · 20/20 ✅ |
-| 19 | **Custom Stable Coin (UUPS)** | ⏳ Pending — $1 mint fee to treasury, V1 fee-free → V2 with fee | — |
+| 19 | **Custom Stable Coin (UUPS)** | UUPS engine V1 fee-free → V2 flat **$1 mint fee to treasury** — proxy, collateral, debt all preserved | CSC `0xCd04…1e4` · Proxy `0x966d…fc5` · V2 `0x7044…DBB` · verified ✅ · live demo: 0.1 WETH → 25 CSC (V1 free), upgrade, mint 10 → user 9 + treasury 1, debt 35, HF 2.857 · 9/9 ✅ |
 | 20 | **Chainlink CCIP** | ⏳ Pending — cross-chain token bridge, trace via CCIP message ID | — |
 | 21 | **Custom Cross-Chain Bridge** | ⏳ Pending — bridge without Chainlink: burn, relay, mint, transfer IDs | — |
 
@@ -160,7 +161,8 @@ smit-blockchain-bootcamp/
 ├── 15-delegatecall/                   ← Logic + Proxy, msg.sender demo
 ├── 16-uups/                           ← BoxV1 / BoxV2 behind ERC1967 proxy
 ├── 17-weth/                           ← WETH9-style wrapper
-└── 18-stablecoin/                     ← DSC stablecoin: DSCEngine, OracleLib, tests
+├── 18-stablecoin/                     ← DSC stablecoin: DSCEngine, OracleLib, tests
+└── 19-custom-stablecoin/              ← CSC stablecoin: UUPS V1 → V2, $1 mint fee to treasury
 ```
 
 Every folder is its own Foundry project (except `01-fundamentals`, notes only) with its own `foundry.toml`, `remappings.txt`, `.gitignore`, `README.md` and `.env`. One serial, 01–21, no duplicate numbers, each folder holds only its own assignment's work.
@@ -169,7 +171,7 @@ Every folder is its own Foundry project (except `01-fundamentals`, notes only) w
 
 ## ▶️ How to run
 
-**Foundry projects** (every folder from `02-solidity` to `18-stablecoin`):
+**Foundry projects** (every folder from `02-solidity` to `19-custom-stablecoin`):
 
 ```bash
 cd <folder>
@@ -201,7 +203,6 @@ node script/<demo>.js
 
 These are **not hidden** — they are still open:
 
-- Custom Stable Coin (UUPS) — $1 mint fee to treasury, V1 fee-free → V2 with fee, not started (after 2026-12-14)
 - Chainlink CCIP token bridge — cross-chain transfer, trace via message ID, not started (after 2026-12-14)
 - Custom cross-chain bridge — no Chainlink: burn, relay, mint, transfer IDs, not started (after 2026-12-14)
 - EIP-712 Sepolia deploy — contract + tests done, on-chain deploy pending
@@ -214,7 +215,7 @@ These are **not hidden** — they are still open:
 
 ## 🚀 What's next
 
-1. **Assignments 19–21** — custom stablecoin with $1 mint fee + UUPS V1→V2, CCIP token bridge, custom cross-chain bridge (after Monday 2026-12-14)
+1. **Assignments 20–21** — CCIP token bridge, custom cross-chain bridge (after Monday 2026-12-14)
 2. **Raffle dApp** — a real product on Sepolia: tickets in NALAM/USDC, VRF draw, NFT prize, multisig treasury, UUPS upgradeable, gasless entry via EIP-3009
 3. **RWA Gold token** — tokenized gold (PAXG-style): mint/burn, multisig vault, Chainlink XAU/USD price feed
 4. **x402 agentic payments** — the EIP-3009 core I already built, with an HTTP layer around it, so AI agents can pay per API request
