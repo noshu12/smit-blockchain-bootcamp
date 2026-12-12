@@ -137,17 +137,17 @@ Is se milega: CSC token address, V1 implementation address, **Proxy address**. P
 ```bash
 # 1. WETH wrap karo (Sepolia WETH: 0xdd13E55209Fd76AfE204dBda4007C227904f0a81)
 cast send 0xdd13E55209Fd76AfE204dBda4007C227904f0a81 "deposit()" \
-  --value 10ether --rpc-url $SEPOLIA_RPC_URL --private-key $PRIVATE_KEY
+  --value 0.1ether --rpc-url $SEPOLIA_RPC_URL --private-key $PRIVATE_KEY
 
 # 2. Proxy ko WETH approve karo
 cast send 0xdd13E55209Fd76AfE204dBda4007C227904f0a81 \
-  "approve(address,uint256)" $PROXY_ADDRESS 10000000000000000000 \
+  "approve(address,uint256)" $PROXY_ADDRESS 100000000000000000 \
   --rpc-url $SEPOLIA_RPC_URL --private-key $PRIVATE_KEY
 
-# 3. 10 WETH deposit + 100 CSC mint (V1 — fee FREE, user ko poora 100 milega)
+# 3. 0.1 WETH deposit + 25 CSC mint (V1 — fee FREE, user ko poora 25 milega)
 cast send $PROXY_ADDRESS \
   "depositCollateralAndMintCsc(address,uint256,uint256)" \
-  0xdd13E55209Fd76AfE204dBda4007C227904f0a81 10000000000000000000 100000000000000000000 \
+  0xdd13E55209Fd76AfE204dBda4007C227904f0a81 100000000000000000 25000000000000000000 \
   --rpc-url $SEPOLIA_RPC_URL --private-key $PRIVATE_KEY
 ```
 
@@ -165,26 +165,26 @@ forge script script/UpgradeToV2.s.sol:UpgradeToV2 \
 # Proxy address wahi hai?
 cast call $PROXY_ADDRESS "getTreasury()" --rpc-url $SEPOLIA_RPC_URL
 
-# Collateral abhi bhi 10 WETH hai?
+# Collateral abhi bhi 0.1 WETH hai?
 cast call $PROXY_ADDRESS "getCollateralBalanceOfUser(address,address)" \
   $WALLET_ADDRESS 0xdd13E55209Fd76AfE204dBda4007C227904f0a81 \
   --rpc-url $SEPOLIA_RPC_URL
 
-# Debt abhi bhi 100 CSC hai?
+# Debt abhi bhi 25 CSC hai?
 cast call $PROXY_ADDRESS "getAccountInformation(address)" $WALLET_ADDRESS \
   --rpc-url $SEPOLIA_RPC_URL
 
-# Agla mint: 50 CSC mint karo — user ko 49, treasury ko 1 milega
-cast send $PROXY_ADDRESS "mintCsc(uint256)" 50000000000000000000 \
+# Agla mint: 10 CSC mint karo — user ko 9, treasury ko 1 milega
+cast send $PROXY_ADDRESS "mintCsc(uint256)" 10000000000000000000 \
   --rpc-url $SEPOLIA_RPC_URL --private-key $PRIVATE_KEY
 
 # Treasury balance check karo (CSC token address se)
 cast call $CSC_ADDRESS "balanceOf(address)" $TREASURY_ADDRESS \
   --rpc-url $SEPOLIA_RPC_URL
-# → 1000000000000000000 (1 CSC = $1 fee)
+# → Fee mint ke baad A1 ka kul balance 35 CSC hai (25 + 9 + 1)
 #
 # NOTE: Treasury deploy waqt deployer (A1) hoti hai. Agar A1 khud mint kare
-# to fee usi wallet mein aati hai — user ko 49 + treasury ko 1 = kul 50 CSC
+# to fee usi wallet mein aati hai — user ko 9 + treasury ko 1 = kul 10 CSC
 # usi wallet mein dikhenge. Fee ko alag se dekhne ke liye mint wali transaction
 # ki receipt mein `MintFeePaid` event dekho, ya doosri wallet se mint karo.
 ```
@@ -193,11 +193,23 @@ cast call $CSC_ADDRESS "balanceOf(address)" $TREASURY_ADDRESS \
 
 | Contract | Address |
 |---|---|
-| CustomStablecoin (CSC) | _deploy ke baad likhna_ |
-| StablecoinEngineV1 (implementation) | _deploy ke baad likhna_ |
-| ERC1967Proxy (engine — hamesha yahi address use hota hai) | _deploy ke baad likhna_ |
-| StablecoinEngineV2 (implementation) | _deploy ke baad likhna_ |
-| Treasury | _deployer address (A1)_ |
+| CustomStablecoin (CSC) | `0xCd04247C58C5ACE389b443dfDcABCdbD0c3061e4` |
+| StablecoinEngineV1 (implementation) | `0xF9877C6B27A0974ec8b90bDd1a00939F1C4D315b` |
+| ERC1967Proxy (engine — hamesha yahi address use hota hai) | `0x966d6AcBa641C78Adf9C5FFF52E667d92e887fc5` |
+| StablecoinEngineV2 (implementation) | `0x704420B38C1b467F2480B4B3993a6D65ADD90DBB` |
+| OracleLib | `0x5d5988c6d80633fE63496a815553547c07aCc8c8` |
+| Treasury | `0x702df27cC93579f6d57c8a4dF6a6C1e872e1F978` (A1, deployer) |
+
+Saare 5 contracts Etherscan par verified hain (compiler v0.8.38, optimizer 200).
+
+### Live demo — 2026-12-12
+
+1. **V1 deploy** (block 12323713): CSC + V1 + Proxy deploy hue, CSC ki ownership proxy ko transfer hui.
+2. **Borrower position** (V1, fee-free): 0.1 ETH wrap → 0.1 WETH approve → deposit + 25 CSC mint (tx `0x272dc9d5...1ce93`, block 12323753). User ko poora 25 CSC mila, treasury ko 0. Debt 25 CSC, collateral $200, health factor **4**.
+3. **V2 upgrade** (block 12323763): V2 deploy + `upgradeToAndCall` (tx `0x9006e2d9...e287`). Proxy address, collateral (0.1 WETH), debt (25 CSC) aur health factor (4) — sab waise ke waise rahe.
+4. **Fee mint** (V2): 10 CSC mint (tx `0x6bd75c84...f3a00`, block 12323773) — `MintFeePaid` event ke saath user ko **9 CSC** aur treasury ko **1 CSC ($1 fee)**. Debt ab **35 CSC**, health factor **2.857**, total supply **35 CSC**.
+
+Note: A1 wallet mein Sepolia ETH kam tha (0.214 ETH), is liye position 0.1 WETH ki kholi gayi — PDF mein 10 WETH likha hi nahi hai, sirf "open a borrower position" likha hai.
 
 ## 18-stablecoin se farq
 
