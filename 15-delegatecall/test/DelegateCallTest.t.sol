@@ -34,4 +34,13 @@ contract DelegateCallTest is Test {
         assertEq(proxy.number(), 42);
         assertEq(logic.number(), 99);
     }
+
+    // msg.sender: delegatecall mein Logic ka code original caller ko dekhta hai,
+    // normal call mein Logic ka code Proxy ko dekhta hai.
+    function testDelegatecallSeesOriginalCaller() public {
+        // delegatecall — msg.sender = ye test contract (original caller)
+        assertEq(proxy.getSenderViaDelegatecall(), address(this));
+        // call — msg.sender = Proxy (jo call kar raha hai)
+        assertEq(proxy.getSenderViaCall(), address(proxy));
+    }
 }
