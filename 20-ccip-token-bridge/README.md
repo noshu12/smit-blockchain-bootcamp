@@ -204,4 +204,4 @@ Deployed live on 2026-12-14:
 | CCIP message ID | `0x81f10f3e1fc9700360399f85c5cf62075f2dace292ba6e2c628910840d44f0db` ([CCIP Explorer](https://ccip.chain.link)) |
 | Amount | 0.1 CCIP-BnM |
 | CCIP fee | 0.0638 LINK |
-| Destination transaction (Fuji) | _to be added after delivery_ |
+| Destination transaction (Fuji) | [`0xc55bbd13da2db67646a4a411f8c6e46d0b2f7b0f5dc1ce887086c01894beec86`](https://testnet.snowtrace.io/tx/0xc55bbd13da2db67646a4a411f8c6e46d0b2f7b0f5dc1ce887086c01894beec86) — receiver holds 0.1 CCIP-BnM |
