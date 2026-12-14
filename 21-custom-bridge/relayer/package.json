@@ -1,0 +1,1 @@
+{"dependencies":{"ethers":"^6.13.0"},"description":"Authorized backend relayer for the custom cross-chain bridge (assignment 21). Watches BridgeOut events on the source chain and calls bridgeIn on the destination chain.","main":"relayer.js","name":"custom-bridge-relayer","private":true,"scripts":{"start":"node relayer.js"},"version":"1.0.0"}
